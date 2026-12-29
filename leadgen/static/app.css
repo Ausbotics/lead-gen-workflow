@@ -1,0 +1,155 @@
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(/static/fonts/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(/static/fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:500 800;font-display:swap;src:url(/static/fonts/manrope-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:500 800;font-display:swap;src:url(/static/fonts/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+
+/* Neutral greys with one accent, blue 400. Blue 400 is too light for text on white, so text stays neutral
+   and the accent is used for fills, marks, underlines and focus. */
+:root{color-scheme:light;
+  --n0:#FFFFFF;--n50:#FAFAFA;--n100:#F5F5F5;--n200:#EBEBEB;--n300:#DEDEDE;--n400:#A3A3A3;--n500:#737373;--n600:#525252;--n700:#404040;--n800:#262626;--n900:#171717;--n950:#0A0A0A;
+  --accent:#60A5FA;--accent-hover:#4C97F5;--accent-press:#3B87E8;--accent-soft:#EAF3FE;--accent-line:#B9D7FC;
+  --ink:var(--n900);--muted:var(--n600);--line:var(--n200);--edge:var(--n300);--field:#D0D0D0;--side:var(--n50);--tint:rgba(10,10,10,.05);--tint-more:rgba(10,10,10,.09);--surface:var(--n0);--sunken:var(--n100);
+  --good:#2E9B77;--good-text:#1F7A5C;--good-soft:#E6F3ED;--act:#DC6A41;--act-text:#A54321;--act-soft:#FBEBE4;--act-line:#F3D9CD;--hold:#C9A24A;
+  --radius:8px;--lift:0 1px 2px rgba(10,10,10,.08);--float:0 12px 32px rgba(10,10,10,.18);
+  --head:'Manrope','Helvetica Neue',Arial,sans-serif;--text:'Inter','Helvetica Neue',Arial,sans-serif}
+/* Dark: the same scale turned over, so every rule below works in both. */
+[data-theme=dark]{color-scheme:dark;
+  --n0:#181818;--n50:#1E1E1E;--n100:#242424;--n200:#2A2A2A;--n300:#353535;--n400:#6E6E6E;--n500:#929292;--n600:#ABABAB;--n700:#C9C9C9;--n800:#DEDEDE;--n900:#EDEDED;--n950:#FAFAFA;
+  --accent-soft:#1C2A3C;--accent-line:#2F4C72;--field:#3E3E3E;--side:#121212;--surface:#181818;--tint:rgba(255,255,255,.06);--tint-more:rgba(255,255,255,.11);
+  --good-text:#63C3A3;--good-soft:#18302A;--act-text:#F0987A;--act-soft:#38231B;--act-line:#54352A;
+  --lift:0 1px 2px rgba(0,0,0,.3);--float:0 12px 32px rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--surface);color:var(--ink);font:15px/1.5 var(--text);font-variant-numeric:tabular-nums;display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+a{color:var(--ink);text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
+a:not(.button,.brand,.icon):hover{text-decoration-thickness:3px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+::selection{background:var(--accent);color:#0A0A0A}
+html{accent-color:var(--accent);scrollbar-color:var(--n400) transparent}
+input,textarea{caret-color:var(--ink)}
+h1{font:600 26px/1.2 var(--head);letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:17px;font-weight:600;line-height:1.35;letter-spacing:-.01em;margin:0}
+b,strong{font-weight:500}
+h1,h2,h3{font-family:var(--head)}
+h3{font-size:14px;font-weight:500;margin:0;color:var(--muted)}
+p{margin:0}ul,ol{margin:0;padding:0;list-style:none}
+small,.src{display:block;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+
+.side{background:var(--side);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{font:600 18px/1.3 var(--head);letter-spacing:-.015em;color:var(--ink);text-decoration:none;padding:0 10px}
+.side nav{display:grid;gap:2px}
+.side nav a{display:flex;align-items:center;gap:10px;color:var(--n700);text-decoration:none;min-height:36px;padding:0 10px;border-radius:var(--radius);transition:background-color .15s ease-out,color .15s ease-out}
+.side nav a:hover{background:var(--tint);color:var(--ink)}
+.side nav a[aria-current]{background:var(--tint-more);color:var(--ink);font-weight:500}
+.side nav a .i{color:var(--n500)}
+.side nav a[aria-current] .i{color:var(--accent)}
+.side nav .view{padding-left:38px;min-height:34px;font-size:14px;color:var(--muted)}
+.side nav .view[aria-current]{color:var(--ink)}
+.side nav b{margin-left:auto;font-weight:400;font-size:14px;color:var(--muted)}
+.side nav b.alert{font:500 13px var(--text);background:var(--act-soft);color:var(--act-text);border-radius:6px;padding:2px 8px}
+.side .apart{margin-top:18px}
+.base{margin-top:auto;display:grid;gap:2px}
+.side .tool{justify-content:flex-start;gap:10px;min-height:36px;background:none;border-color:transparent;box-shadow:none;padding:0 9px;font-size:14px;font-weight:400;color:var(--n700)}
+.side .tool:hover{background:var(--tint);color:var(--ink)}
+.side .tool:active{background:var(--tint-more);transform:none}
+.tool .i{color:var(--n500)}
+.switch{margin-left:auto;width:30px;height:18px;padding:2px;border-radius:9px;background:var(--n400);transition:background-color .18s ease-out}
+.switch::before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:#FFF;transition:translate .18s cubic-bezier(.16,1,.3,1)}
+[aria-checked=true] .switch{background:var(--accent)}
+[aria-checked=true] .switch::before{translate:12px}
+.boundary{margin-top:10px;padding:12px 10px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+
+/* A lead's status in words. Colour marks only the two that ask something of you. */
+.status{white-space:nowrap;color:var(--muted)}
+.status.qualified{color:var(--good-text)}.status.review{color:var(--act-text)}
+
+main{padding:0 28px 48px;min-width:0}
+body:has(.asks form) main{padding-bottom:300px}
+.bar{display:flex;align-items:center;gap:16px;min-height:68px;margin:0 -28px 20px;padding:12px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:2}
+.bar>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.bar input[type=search]{margin-left:auto;max-width:320px}
+.pager{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--muted)}
+.pager span{margin-right:6px}
+
+/* Buttons. Primary: one per view. Quiet: everything else. .small: in toolbars. .icon: small tools beside a name.
+   A button that is submitting its form has aria-busy (set in app.js). */
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 16px;font:500 14.5px/1.2 var(--text);white-space:nowrap;text-decoration:none;cursor:pointer;user-select:none;
+  color:#FFF;background:var(--accent);border:1px solid transparent;border-radius:var(--radius);box-shadow:var(--lift);
+  transition:background-color .15s ease-out,border-color .15s ease-out,box-shadow .15s ease-out,transform .15s ease-out}
+button:hover,.button:hover{background:var(--accent-hover)}
+button:active,.button:active{background:var(--accent-press);box-shadow:inset 0 1px 2px rgba(10,10,10,.2);transform:translateY(1px)}
+button.quiet,.button.quiet{color:var(--ink);background:var(--n0);border-color:var(--edge);box-shadow:var(--lift)}
+button.quiet:hover,.button.quiet:hover{background:var(--n50);border-color:var(--field)}
+button.quiet:active,.button.quiet:active{background:var(--n200);box-shadow:none}
+button.small,.button.small{min-height:32px;padding:0 12px;font-size:14px}
+button:disabled,button.quiet:disabled{color:var(--n500);background:var(--n100);border-color:var(--n200);box-shadow:none;cursor:not-allowed;transform:none}
+button[aria-busy=true]{cursor:progress}
+button[aria-busy=true]::before{content:"";width:14px;height:14px;flex:none;border:2px solid;border-right-color:transparent;border-radius:50%;animation:turn .7s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+input,textarea,select{font:15px/1.5 var(--text);color:var(--ink);background:var(--n0);border:1px solid var(--field);border-radius:var(--radius);padding:7px 11px;width:100%;transition:border-color .15s ease-out,box-shadow .15s ease-out}
+select{appearance:none;padding-right:32px;background:var(--n0) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23525252' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") no-repeat right 11px center/12px}
+input:hover,textarea:hover,select:hover{border-color:var(--n400)}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent-line);outline-offset:0;border-color:var(--accent)}
+input[type=number]{appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+option:disabled{color:var(--n400)}
+::placeholder{color:var(--n500);opacity:1}
+input[type=radio]{width:auto;accent-color:var(--accent)}
+[aria-invalid]{border-color:var(--act-text);background:var(--n0)}
+label{font-weight:500;font-size:14px;color:var(--n700)}
+label input,label select{display:block;margin-top:5px;font-weight:400}
+.stack{display:grid;gap:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.error{color:var(--act-text);font-weight:400;font-size:14px}
+.notice{display:flex;justify-content:space-between;gap:16px;background:var(--accent-soft);border-radius:7px;padding:9px 14px;margin-bottom:16px}
+.notice.warn{background:var(--act-soft)}.notice.ok{background:var(--good-soft)}
+.meter{position:relative;display:inline-block;width:84px;height:6px;background:var(--n200);border-radius:3px;vertical-align:middle}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.meter:not(.plain)::after{content:"";position:absolute;left:var(--mark,85%);top:-4px;width:2px;height:14px;background:var(--ink)}
+
+.none{padding:20px 0;color:var(--muted)}
+.icon{background:none;border:0;box-shadow:none;min-height:0;padding:5px;margin:-3px 0;border-radius:6px;color:var(--muted);line-height:0;align-self:center}
+.icon:active{background:var(--tint-more);box-shadow:none;transform:none}
+.icon:hover{background:var(--tint);color:var(--ink)}
+.i,.icon svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.asks{position:fixed;right:20px;bottom:20px;z-index:10;display:grid;gap:10px;width:min(380px,calc(100vw - 40px))}
+.asks form{background:var(--n0);border:1px solid var(--edge);border-radius:12px;box-shadow:var(--float);overflow:clip}
+/* An approval request: the same block floating on any page and inside its run. */
+.ask{display:grid}
+.ask h2{padding:12px 18px;background:var(--act-soft);color:var(--act-text);font-size:15px}
+.ask p{padding:14px 18px 0}
+.ask .row{padding:14px 18px 18px}
+dl{margin:10px 0 0;display:grid;gap:2px}
+dt{color:var(--muted);font-size:14px}dd{margin:0 0 10px;overflow-wrap:anywhere}
+
+/* Dropdowns. app.js draws them over the real select, which keeps the value and is used as it is on touch screens. */
+.drop{position:relative;display:block;margin-top:5px}
+.drop>select{position:absolute;inset:0;margin:0;opacity:0;pointer-events:none}
+.drop:has(>select[hidden]){display:none}
+.drop>button{justify-content:space-between;width:100%;padding:0 10px 0 12px;font-weight:400;font-size:15px;color:var(--ink);background:var(--n0);border-color:var(--field);box-shadow:none}
+.drop>button:hover{background:var(--n0);border-color:var(--n400)}
+.drop>button:active{background:var(--n0);box-shadow:none;transform:none}
+.drop>button[aria-expanded=true],.drop>button:focus-visible{outline-offset:0;border-color:var(--accent);outline:3px solid var(--accent-line)}
+.drop span{overflow:hidden;text-overflow:ellipsis}
+.drop svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:rotate .18s ease-out}
+.drop>button[aria-expanded=true] svg{rotate:180deg}
+.options{position:fixed;inset:auto;margin:0;padding:5px;border:1px solid var(--edge);border-radius:12px;background:var(--n0);color:var(--ink);box-shadow:var(--float);overflow-y:auto;font-size:15px;animation:drop .16s cubic-bezier(.16,1,.3,1)}
+.options li{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:36px;padding:0 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.options li.at{background:var(--n100)}
+.options li[aria-selected=true]{font-weight:500}
+.options li[aria-disabled=true]{color:var(--n500);cursor:not-allowed}
+.options li[aria-selected=true]::after{content:"";width:11px;height:6px;margin-top:-4px;border:solid var(--accent);border-width:0 0 2px 2px;rotate:-45deg}
+@keyframes drop{from{opacity:0;translate:0 -4px}}
+
+@media(max-width:800px){
+  body{display:block}
+  .side{position:static;height:auto;gap:12px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;align-items:center}
+  .brand{padding:0}.side nav,.base{grid-column:1/-1}.side .tool{padding:0}.boundary{display:none}
+  .side nav .view{padding:0 10px}
+  .side nav{display:flex;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}.side nav a{white-space:nowrap}.side .apart{margin:0}
+  main{padding:0 16px 40px}.bar{margin:0 -16px 16px;padding:12px 16px;flex-wrap:wrap;position:static}
+  .asks{right:16px;bottom:16px}
+}
+@media(prefers-reduced-motion:reduce){.options{animation:none}*{transition:none!important}button[aria-busy=true]::before{animation-duration:3s}}
+@media(pointer:coarse){button,.button{min-height:44px}button.small,.button.small{min-height:40px}.icon{min-height:0}.side nav a{min-height:44px}input,textarea,select{font-size:16px;padding-block:9px}.icon{padding:10px;margin:-8px 0}}

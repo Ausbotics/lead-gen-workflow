@@ -1,0 +1,11 @@
+{
+  "country": "US",
+  "sector": "marketing agencies",
+  "size_min": 20,
+  "size_max": 200,
+  "target_count": 10,
+  "signal_focus": "recent hiring in project delivery",
+  "max_pages_per_agency": 4,
+  "max_usd": 5,
+  "source": "sample"
+}

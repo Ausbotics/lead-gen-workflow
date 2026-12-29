@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% set section = 'runs' %}
+{% block title %}Runs{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/runs.css">{% endblock %}
+{% macro field(name, label, type='text', attrs='') %}
+<label>{{ label }} <input name="{{ name }}" type="{{ type }}" value="{{ values[name] }}" required {{ attrs|safe }} {% if errors[name] %}aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>
+{% if errors[name] %}<span class="error" id="e-{{ name }}">{{ errors[name] }}</span>{% endif %}</label>
+{% endmacro %}
+{% block main %}
+<div class="bar"><h1>Runs</h1></div>
+<div class="runs">
+<section aria-label="Run history">
+  {% for run in runs %}
+  <article class="run" {% if run.status in ('queued', 'running') %}data-run="{{ run.id }}"{% endif %}>
+    <header><h2>{{ run.brief.sector|capitalize }}, {{ run.brief.size_min }}–{{ run.brief.size_max }} staff</h2>
+      <span class="runstate {{ run.status }}">{{ RUN_STATUS[run.status] }}</span>
+      <p class="src"><time datetime="{{ run.created_at }}">{{ run.created_at|replace('T', ' ')|replace('+00:00', ' UTC') }}</time>, from the {{ {'cli': 'command line', 'form': 'form', 'schedule': 'schedule'}[run.trigger] }}</p></header>
+    {% set goal = run.found or 1 %}
+    <ol class="steps">
+      {% for key, label, count, share in [('found', 'Found', run.found, 100 if run.found else 0), ('researched', 'Researched', run.researched, 100 * run.researched / goal),
+          ('scored', 'Scored', run.scored, 100 * run.scored / goal), ('drafted', 'Drafted', run.drafted, 100 if run.status == 'complete' else 0)] %}
+      <li data-step="{{ key }}"><span>{{ label }}</span> <b>{{ count }}</b>{% if run.status not in ('complete', 'needs_approval', 'declined') %}<span class="meter plain" aria-hidden="true"><i style="width:{{ share }}%"></i></span>{% endif %}</li>
+      {% endfor %}
+    </ol>
+    {% if run.error %}<p class="error">{{ run.error }}</p>{% endif %}
+    {% if run.status == 'needs_approval' %}
+    <form method="post" action="/runs/{{ run.id }}/credits" class="approval ask">
+      <h2>This run needs your approval</h2>
+      <p>It may spend up to <b>{{ run.credits.requested }} credits</b>{% if run.credits.spent %} in total, {{ run.credits.spent }} already spent{% endif %}. {{ run.credits.reason }}</p>
+      <input type="hidden" name="credits" value="{{ run.credits.requested }}">
+      <div class="row"><button name="decision" value="approve">Approve up to {{ run.credits.requested }} credits</button>
+      <button name="decision" value="decline" class="quiet">Decline</button></div>
+    </form>
+    {% elif not run.active and run.status not in ('complete', 'declined') %}
+    <form method="post" action="/runs/{{ run.id }}/resume" class="row">
+      {% if run.status == 'budget_reached' %}<label class="inline">New budget (USD) <input type="number" name="max_usd" min="0.1" max="100" step="0.1" value="{{ [run.brief.max_usd * 2, 100]|min }}"></label>{% endif %}
+      <button class="quiet">Resume run</button></form>
+    {% endif %}
+    <footer><p class="src">Estimated Claude usage ${{ '%.2f'|format(run.cost_usd) }} of a ${{ '%.2f'|format(run.brief.max_usd) }} limit.{% if run.credits.approved %} Provider credits {{ run.credits.spent }} of {{ run.credits.approved }} approved.{% endif %}</p>
+      <span class="id">{{ run.id }}</span> <a href="/live?run={{ run.id }}">Watch agents</a></footer>
+  </article>
+  {% else %}<p class="none">No runs yet. Start with the sample agencies.</p>{% endfor %}
+</section>
+<section class="panel" id="new" aria-labelledby="new-h">
+  <h2 id="new-h">New search</h2>
+  <form method="post" action="/runs" class="stack">
+    <label>Source <select name="source">
+      {% for key, option in sources.items() %}<option value="{{ key }}" {% if not option.factory %}disabled{% elif values.source == key %}selected{% endif %}>{{ option.label }}</option>{% endfor %}</select>
+      {% if errors.source %}<span class="error">{{ errors.source }}</span>{% endif %}</label>
+    {{ field('sector', 'Sector') }}
+    <div class="pair">{{ field('size_min', 'Smallest team', 'number', 'min="1"') }}{{ field('size_max', 'Largest team', 'number', 'min="1"') }}</div>
+    <div class="pair">{{ field('country', 'Country code', 'text', 'maxlength="2" pattern="[A-Z]{2}"') }}{{ field('target_count', 'Agencies to find', 'number', 'min="1" max="100"') }}</div>
+    {{ field('signal_focus', 'Signal to look for') }}
+    <div class="pair">{{ field('max_pages_per_agency', 'Pages per agency', 'number', 'min="1" max="10"') }}{{ field('max_usd', 'Budget (USD)', 'number', 'min="0.1" max="100" step="0.1"') }}</div>
+    <button>Start search</button>
+  </form>
+</section>
+</div>
+{% endblock %}

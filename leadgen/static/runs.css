@@ -1,0 +1,26 @@
+/* Run history, credit approval and the new search form. */
+.runs{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:start}
+.run{border-bottom:1px solid var(--line);padding:22px 0 20px;display:grid;gap:14px}
+.run:first-child{padding-top:0}
+.run>header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline}
+.run>header .src{grid-column:1/-1}
+.run>footer{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;font-size:14px}
+.run>footer .src{flex:1 1 0;min-width:0}
+.id{white-space:nowrap;color:var(--muted);font-size:13px;user-select:all}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.steps li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+.steps li>span:first-child{color:var(--muted);font-size:14px}
+.steps b{font-size:15px}
+.steps .meter{display:block;width:100%;margin-top:7px}
+.runstate{font-size:14px;white-space:nowrap;color:var(--ink)}
+.runstate.complete{color:var(--good-text)}
+.runstate.stopped,.runstate.budget_reached,.runstate.needs_approval{color:var(--act-text)}
+.runstate.declined{color:var(--muted)}
+.approval{border:1px solid var(--act-line);border-radius:10px;overflow:clip}
+.panel{border-left:1px solid var(--line);padding-left:32px;scroll-margin-top:90px}
+.panel h2{margin-bottom:16px}
+.panel .stack>button{margin-top:4px}
+.inline input{display:inline-block;width:90px;margin:0 0 0 6px}
+
+@media(max-width:1080px){.runs{grid-template-columns:minmax(0,1fr)}.panel{border-left:0;padding-left:0}}
+@media(max-width:800px){.steps{grid-template-columns:1fr 1fr}.run>footer .src{flex-basis:100%}.run>footer .id{margin-right:auto}}

@@ -1,0 +1,39 @@
+{% from "icons.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Leads{% endblock %}, Lead research</title>
+<link rel="icon" href="data:,">
+<script>
+// Before the first paint: the saved theme, or else the computer's.
+document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+{% block head %}{% endblock %}
+</head>
+<body>
+<aside class="side">
+  <a class="brand" href="/">Lead research</a>
+  <a class="button" href="/runs#new">{{ icon('search') }}New search</a>
+  <nav aria-label="Main">
+    <a href="/" {% if chosen == 'all' %}aria-current="page"{% endif %}>{{ icon('leads') }}All leads <b data-count="all">{{ total }}</b></a>
+    {% for key, label in STATUS.items() if counts[key] or key != 'in_progress' %}
+    <a class="view" href="/?status={{ key }}" {% if chosen == key %}aria-current="page"{% endif %}>{{ label }} <b data-count="{{ key }}">{{ counts[key] or 0 }}</b></a>
+    {% endfor %}
+    <a class="apart" href="/live" {% if section == 'live' %}aria-current="page"{% endif %}>{{ icon('agents') }}Live agents</a>
+    <a href="/runs" {% if section == 'runs' %}aria-current="page"{% endif %}>{{ icon('runs') }}Runs {% if waiting %}<b class="alert">{{ waiting }} to approve</b>{% endif %}</a>
+    <a href="/rules" {% if section == 'rules' %}aria-current="page"{% endif %}>{{ icon('rules') }}Agent rules</a>
+  </nav>
+  <div class="base">
+    <button type="button" class="tool" data-alerts hidden>{{ icon('bell') }}Turn on approval alerts</button>
+    <button type="button" class="tool" data-theme-switch role="switch" aria-checked="false">{{ icon('moon') }}Dark mode<i class="switch"></i></button>
+    <p class="boundary">Drafts only. Nothing here can send email.</p>
+  </div>
+</aside>
+<main>{% block main %}{% endblock %}</main>
+<div class="asks" data-asks {% if section == 'runs' %}data-quiet{% endif %} role="alert"></div>
+</body>
+</html>

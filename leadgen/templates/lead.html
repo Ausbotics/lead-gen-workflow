@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}{{ lead.name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/leads.css">{% endblock %}
+{% macro link(url) %}{% if url|web_url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url|replace('https://', '') }}</a>{% else %}{{ url }}{% endif %}{% endmacro %}
+{% block main %}
+<div class="bar">
+  <div><h1>{{ lead.name }}</h1><span class="status {{ lead.status }}">{{ STATUS[lead.status] }}</span></div>
+  <nav class="pager" aria-label="Move between leads">
+    <span>{{ place }} of {{ total }}</span>
+    {% if previous %}<a class="button quiet" href="/leads/{{ previous }}" data-previous>{{ icon('previous') }}Previous</a>{% endif %}
+    {% if following %}<a class="button quiet" href="/leads/{{ following }}" data-following>Next{{ icon('next') }}</a>{% endif %}
+  </nav>
+</div>
+{% if saved %}<p class="notice ok" role="status">{{ 'Draft saved. Later runs will not replace it.' if saved == 'draft' else 'Score check saved.' }}</p>{% endif %}
+
+<div class="record">
+<div class="work">
+  {% if draft %}
+  {% if lead.status != 'qualified' %}<p class="notice warn">This lead no longer qualifies. Your edited draft was kept.</p>{% endif %}
+  <form method="post" action="/leads/{{ lead.id }}/draft" class="composer" data-draft aria-label="Email draft">
+    <div class="line"><span>To</span><p>{{ lead.contact_name }} <em>{{ lead.contact_email or 'email unknown' }}</em></p></div>
+    <label class="line"><span>Subject</span><input name="subject" value="{{ draft.subject }}" maxlength="200" required></label>
+    <textarea name="body" rows="13" maxlength="10000" aria-label="Email body" required>{{ draft.body }}</textarea>
+    <div class="actions"><button>{{ icon('save') }}Save draft</button><button type="button" class="quiet" data-copy>{{ icon('copy') }}<span>Copy draft</span></button>
+      <span data-state role="status">{{ 'Edited by you' if draft.edited else 'Written by Claude, not edited' }}</span></div>
+    <div class="proof">
+      <h2>What the draft says about them, and the source</h2>
+      <p>{{ draft.observation }}</p>
+      <blockquote>{{ source.excerpt }}</blockquote>
+      <p class="src">{{ link(source.url) }}, {{ source.published_on|day }}</p>
+      {% if draft.edited %}<p class="src">This covers the original wording. Check any claim you added.</p>{% endif %}
+    </div>
+  </form>
+  {% else %}
+  <section class="nodraft {{ lead.status }}">
+    <h2>{{ 'Research is still in progress' if lead.status == 'in_progress' else 'Why there is no draft' }}</h2>
+    {% if lead.reasons %}<ul>{% for reason in lead.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
+    {% if lead.status != 'in_progress' %}<p class="src">Only leads that meet every condition reach the writer.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section aria-labelledby="ev-h">
+    <h2 id="ev-h">Evidence</h2>
+    {% for item in failures %}<p class="notice warn"><span><b>Source failed:</b> {{ link(item.url) }}. {{ item.error }}</span></p>{% endfor %}
+    {% for kind, items in evidence|groupby('kind')|sort(attribute='0', reverse=true) %}
+    <div class="group"><h3>{{ KINDS[kind] }}</h3><ul>
+      {% for item in items %}<li><p>{{ item.claim }}</p><blockquote>{{ item.excerpt }}</blockquote>
+        <p class="src">{{ link(item.url) }}, {{ item.published_on|day }}</p></li>{% endfor %}
+    </ul></div>
+    {% else %}<p>No evidence saved yet.</p>{% endfor %}
+  </section>
+</div>
+
+<aside class="facts" aria-label="Score and details">
+  {% if lead.breakdown %}
+  <section>
+    <div class="total"><h2>Score</h2><p><b>{{ lead.score }}</b> of 100</p></div>
+    <ul class="parts">{% for part in lead.breakdown %}
+      <li><div><span>{{ part.label }}</span>{% if part.max %}<b>{{ part.points }} / {{ part.max }}</b>{% endif %}</div>
+        {% if part.max %}<span class="meter plain" aria-hidden="true"><i style="width:{{ 100 * part.points / part.max }}%"></i></span>{% endif %}
+        <p class="src">{{ part.reason }}</p></li>{% endfor %}
+    </ul>
+    <form method="post" action="/leads/{{ lead.id }}/score-check" class="check">
+      <fieldset><legend>Does this score look right?</legend>
+        <label><input type="radio" name="verdict" value="agree" required {% if lead.score_check == 'agree' %}checked{% endif %}> Yes</label>
+        <label><input type="radio" name="verdict" value="disagree" {% if lead.score_check == 'disagree' %}checked{% endif %}> No</label>
+      </fieldset>
+      <label>Note (optional) <input name="note" value="{{ lead.score_note }}" maxlength="1000"></label>
+      <button class="quiet">Save check</button>
+    </form>
+  </section>
+  {% endif %}
+  <section>
+    <h2>Details</h2>
+    <dl>
+      <div><dt>Contact</dt><dd>{{ lead.contact_name or 'Unknown' }}{% if lead.contact_title %}<span>{{ lead.contact_title }}</span>{% endif %}</dd></div>
+      <div><dt>Work email</dt><dd>{{ lead.contact_email or 'Unknown' }}{% if lead.email_status %}<span>{{ lead.email_status|capitalize }}</span>{% endif %}</dd></div>
+      {% if lead.contact_source %}<div><dt>Contact source</dt><dd>{{ lead.contact_source }}</dd></div>{% endif %}
+      <div><dt>Website</dt><dd>{{ lead.domain }}</dd></div>
+      <div><dt>Location</dt><dd>{{ lead.city or 'City unknown' }}, {{ lead.country or 'country unknown' }}</dd></div>
+      <div><dt>Directory team size</dt><dd>{{ lead.employees if lead.employees is not none else 'Unknown' }}</dd></div>
+    </dl>
+  </section>
+</aside>
+</div>
+{% endblock %}

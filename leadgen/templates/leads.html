@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% set title = 'All leads' if chosen == 'all' else STATUS[chosen] %}
+{% block title %}{{ title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/leads.css">{% endblock %}
+{% block main %}
+<div class="bar">
+  <h1>{{ title }}</h1>
+  {% if leads %}<input type="search" data-search aria-label="Search these leads" placeholder="Search company, contact or reason">{% endif %}
+  {% if sheet_on %}<form method="post" action="/sync"><button class="quiet">{{ icon('sheet') }}Sync to Google Sheet</button></form>{% endif %}
+</div>
+
+{% if run and run.status != 'complete' %}
+<p class="notice {% if run.status == 'needs_approval' %}warn{% endif %}" {% if run.status in ('queued', 'running') %}data-run="{{ run.id }}"{% endif %}>
+  <span><b>Latest run: {{ RUN_STATUS[run.status]|lower }}.</b>
+  <span data-progress>{{ run.researched }} of {{ run.found }} researched, {{ run.scored }} scored, {{ run.drafted }} drafted</span></span>
+  <a href="/runs">{{ 'Review credits' if run.status == 'needs_approval' else 'Open runs' }}</a>
+</p>
+{% endif %}
+{% if sync_failed %}<p class="notice warn"><span><b>{{ sync_failed }} leads did not reach the Google Sheet.</b> The records here are intact. Sync again to retry.</span></p>{% endif %}
+
+{% if leads %}
+<table class="leads">
+  <thead><tr><th scope="col">Company</th><th scope="col">Score</th><th scope="col">Status</th><th scope="col">Why</th><th scope="col">Contact</th></tr></thead>
+  <tbody>
+  {% for lead in leads %}
+  <tr>
+    <td class="c-name"><a class="name" href="/leads/{{ lead.id }}">{{ lead.name }}</a>
+      <small>{{ lead.city or 'City unknown' }}, {{ lead.country or 'country unknown' }}, {{ lead.employees ~ ' staff' if lead.employees is not none else 'team size unknown' }}</small></td>
+    <td class="c-score">{% if lead.score is not none %}<b>{{ lead.score }}</b><span class="meter {% if lead.score < lead.threshold %}short{% endif %}" style="--mark:{{ lead.threshold }}%" aria-hidden="true"><i style="width:{{ lead.score }}%"></i></span>
+      {% if lead.score_check %}<small>{{ 'You agreed' if lead.score_check == 'agree' else 'You disagreed' }}</small>{% endif %}{% else %}–{% endif %}</td>
+    <td class="c-status"><span class="status {{ lead.status }}">{{ STATUS[lead.status] }}</span></td>
+    <td class="c-why"><span>{{ lead.signal_claim if lead.status == 'qualified' and lead.signal_claim else lead.reasons|join(' ') }}</span>
+      {% if lead.failures %}<small>{{ lead.failures }} source failed to load</small>{% endif %}</td>
+    <td class="c-contact">{% if lead.contact_name %}{{ lead.contact_name }}<small>{{ lead.contact_title }}</small>{% else %}Unknown{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="none" data-none hidden>No leads match that search.</p>
+<p class="foot"><span>The mark on each bar is the score that lead needed for a draft.</span>
+  {% if checked < 10 and scored %}<span>Scores checked by hand: {{ checked }} of {{ [10, scored]|min }}</span>{% endif %}</p>
+{% elif total %}
+<p class="none">No leads have this status.</p>
+{% else %}
+<div class="empty">
+  <h2>No leads yet</h2>
+  <p>Start with the ten sample agencies. They are fictional, so you can check the whole workflow before using live data.</p>
+  <a class="button" href="/runs#new">{{ icon('search') }}Set up a search</a>
+</div>
+{% endif %}
+{% endblock %}

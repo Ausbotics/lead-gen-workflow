@@ -1,0 +1,24 @@
+/* The rules each agent follows. */
+.rules .bar button{margin-left:auto}
+.rules .lead{color:var(--muted);max-width:64ch}
+.rules section{display:grid;grid-template-columns:200px minmax(0,600px);gap:16px 40px;padding:28px 0;border-top:1px solid var(--line);scroll-margin-top:68px}
+.rules .lead+section{margin-top:24px}
+.rules header p{color:var(--muted);font-size:14px;margin-top:2px}
+.fields{display:grid;gap:22px}
+.fields label,.fields legend{color:var(--ink)}
+.fields small{font-weight:400;font-size:13px;margin-top:1px}
+.fields textarea{display:block;margin-top:7px;font-weight:400;resize:vertical;field-sizing:content;min-height:62px}
+.fields fieldset{border:0;margin:0;padding:0;min-width:0}
+.fields legend{padding:0;font-weight:500;font-size:14px}
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 16px;margin-top:8px}
+.tick{display:flex;align-items:start;gap:10px;min-height:28px;cursor:pointer}
+.choices .tick{align-items:center;font-weight:400;font-size:15px}
+.tick input{flex:none;width:16px;height:16px;margin:2px 0 0;padding:0}
+.choices .tick input{margin:0}
+.numbers{display:grid}
+.number{display:grid;grid-template-columns:minmax(0,1fr) 170px;align-items:center;gap:2px 16px;padding:8px 0;border-top:1px solid var(--line)}
+.number:last-child{border-bottom:1px solid var(--line)}
+.number>span:nth-child(2){color:var(--muted);font-weight:400}
+.number input{display:inline-block;width:76px;margin:0 6px 0 0}
+.number .error{grid-column:1/-1}
+@media(max-width:800px){.rules section{grid-template-columns:minmax(0,1fr);padding:24px 0}.rules .bar{position:sticky;top:0}}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% set section = 'rules' %}
+{% block title %}Agent rules{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/rules.css">{% endblock %}
+{% macro problem(key) %}{% if errors[key] %}<span class="error" id="e-{{ key }}">{{ errors[key] }}</span>{% endif %}{% endmacro %}
+{% macro marks(key) %}name="{{ key }}" {% if errors[key] %}aria-invalid="true" aria-describedby="e-{{ key }}"{% endif %}{% endmacro %}
+{% macro lines(agent, field, label, hint, example) %}{% set value = rules[agent][field] %}
+<label>{{ label }}<small>{{ hint }}</small>
+  <textarea rows="3" {{ marks(agent ~ '.' ~ field) }} placeholder="{{ example }}">{{ value if value is string else value|join('\n') }}</textarea>{{ problem(agent ~ '.' ~ field) }}</label>
+{% endmacro %}
+{% macro number(agent, field, label, unit, low, high) %}
+<label class="number"><span>{{ label }}</span><span><input type="number" min="{{ low }}" max="{{ high }}" required {{ marks(agent ~ '.' ~ field) }} value="{{ rules[agent][field] }}"> {{ unit }}</span>{{ problem(agent ~ '.' ~ field) }}</label>
+{% endmacro %}
+{% macro tick(agent, field, label, hint) %}
+<label class="tick"><input type="checkbox" name="{{ agent }}" value="{{ field }}" {% if rules[agent][field] %}checked{% endif %}><span>{{ label }}<small>{{ hint }}</small></span></label>
+{% endmacro %}
+{% block main %}
+<form method="post" action="/rules" class="rules">
+<div class="bar"><h1>Agent rules</h1><button>{{ icon('save') }}Save rules</button></div>
+{% if saved %}<p class="notice ok" role="status">Rules saved. The next search will use them.</p>{% endif %}
+{% if errors %}<p class="notice warn" role="alert">Nothing was saved. Fix the fields marked below.</p>{% endif %}
+<p class="lead">Each agent follows its own rules. A search keeps the rules it started with, so changes apply from the next one.</p>
+{% for agent in agents %}
+<section id="{{ agent.key }}" aria-labelledby="h-{{ agent.key }}">
+  <header><h2 id="h-{{ agent.key }}">{{ agent.name }}</h2>{% if agent.name != agent.role %}<p>{{ agent.role }}</p>{% endif %}<p>{{ agent.job }}</p></header>
+  <div class="fields">
+  {% if agent.key == 'discovery' %}
+    {{ lines('discovery', 'exclude', 'Leave out companies that mention', 'One word or phrase per line. Checked against the name, website and description.', 'staffing') }}
+    {{ lines('discovery', 'written', 'Rules in your own words', 'One per line. A company that breaks one is marked as an unlikely match.', 'Prefer independent agencies over parts of a larger group') }}
+    {{ tick('discovery', 'drop_unlikely', 'Drop unlikely matches', 'Otherwise they are still researched and scored.') }}
+  {% elif agent.key == 'research' %}
+    <fieldset><legend>Signals to look for</legend><div class="choices">
+      {% for kind in signal_kinds %}<label class="tick"><input type="checkbox" name="research.signals" value="{{ kind }}" {% if kind in rules.research.signals %}checked{% endif %}><span>{{ kind|replace('_', ' ')|capitalize }}</span></label>{% endfor %}
+    </div>{% if errors['research.signals'] %}<span class="error">Choose at least one signal.</span>{% endif %}</fieldset>
+    {{ lines('research', 'written', 'Rules in your own words', 'One per line. Every claim still needs a quote from a page.', 'Note any reporting tool the agency names') }}
+  {% elif agent.key == 'qualification' %}
+    {{ lines('qualification', 'conditions', 'Conditions every agency must meet', 'One per line. If the evidence says no, the lead is not a fit. If it does not say, the lead goes to you for review.', 'Works with healthcare or finance clients') }}
+    <div class="numbers">
+    {{ number('qualification', 'threshold', 'Score needed for a draft', 'of 100', 1, 100) }}
+    {{ number('qualification', 'signal_days', 'A signal is recent for', 'days', 1, 730) }}
+    {{ number('qualification', 'min_signals', 'Recent signals needed', 'of 2 kinds', 1, 2) }}
+    </div>
+    {{ tick('qualification', 'need_verified_email', 'Needs a verified work email', 'If this is off, a lead without one still loses 20 points, so lower the score needed too.') }}
+    {{ tick('qualification', 'need_decision_maker', 'Contact must be the founder or owner', 'If this is off, a lead without one still loses 10 points.') }}
+  {% else %}
+    <label>Your name<small>Signs every draft.</small><input maxlength="80" required {{ marks('drafting.sender') }} value="{{ rules.drafting.sender }}">{{ problem('drafting.sender') }}</label>
+    <label>Your offer<small>Added to every draft exactly as you write it.</small><textarea rows="2" maxlength="300" required {{ marks('drafting.offer') }}>{{ rules.drafting.offer }}</textarea>{{ problem('drafting.offer') }}</label>
+    {{ lines('drafting', 'avoid', 'Words to avoid', 'One word or phrase per line. A draft that uses one is rewritten.', 'synergy') }}
+    {{ lines('drafting', 'written', 'Rules in your own words', 'One per line.', 'Sound like a peer, not a vendor') }}
+    <div class="numbers">{{ number('drafting', 'max_words', 'Longest opening', 'words', 20, 120) }}</div>
+  {% endif %}
+  </div>
+</section>
+{% endfor %}
+</form>
+{% endblock %}
